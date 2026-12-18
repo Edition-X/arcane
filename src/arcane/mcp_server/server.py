@@ -35,6 +35,7 @@ from mcp.types import (
     TextContent,
     TextResourceContents,
     Tool,
+    ToolAnnotations,
 )
 
 from arcane import __version__
@@ -115,6 +116,26 @@ CORE_TOOLS = frozenset(
         "journey_show",
         "artifact_search",
         "insights",
+    }
+)
+
+# Tools that only read the store, advertised with readOnlyHint. Claude Code's
+# plan mode ignores permission allow rules for MCP tools and runs only tools
+# marked read-only, so an unmarked lookup asks for approval on every call.
+# A tool belongs here only if no code path it runs changes stored memories,
+# journeys, artifacts, insights or links; the usage log the server writes for
+# every lookup (usage.py) is not stored data. Leave out anything unsure.
+READ_ONLY_TOOLS = frozenset(
+    {
+        "memory_search",
+        "memory_context",
+        "memory_details",
+        "journey_list",
+        "journey_show",
+        "artifact_search",
+        "artifact_details",
+        "insights",
+        "trace",
     }
 )
 
@@ -533,7 +554,11 @@ def _create_server(container: ServiceContainer) -> Server:
                 },
             ),
         ]
-        return all_tools
+        read_only = ToolAnnotations(read_only_hint=True)
+        return [
+            tool.model_copy(update={"annotations": read_only}) if tool.name in READ_ONLY_TOOLS else tool
+            for tool in all_tools
+        ]
 
     all_tools = _tool_definitions()
     # SDK v2's low-level server no longer checks arguments against inputSchema,

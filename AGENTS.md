@@ -89,8 +89,8 @@ mypy src/arcane
 
 1. Create or extend a file in `mcp_server/tools/`.
 2. Define a handler function `(args: dict) -> str`.
-3. Register it in `mcp_server/server.py`: add a `Tool` (name, description, JSON schema) to `list_tools()` and a `(handler, first_arg)` entry to the `handlers` dict. Add it to `CORE_TOOLS` only if it belongs in the default profile.
-4. Add it to the tool sets in `tests/e2e/test_mcp_discovery.py` and cover its success and error paths with an e2e scenario. Put value limits (enums, minimum/maximum) in the JSON schema: the MCP SDK then rejects bad input with a clear message before the handler runs.
+3. Register it in `mcp_server/server.py`: add a `Tool` (name, description, JSON schema) to `list_tools()` and a `(handler, first_arg)` entry to the `handlers` dict. Add it to `CORE_TOOLS` only if it belongs in the default profile. Add it to `READ_ONLY_TOOLS` only if no code path it runs changes stored data (the usage log does not count); clients such as Claude Code's plan mode run those without asking.
+4. Add it to the tool sets in `tests/e2e/test_mcp_discovery.py` (and, in `tests/e2e/test_mcp_annotations.py`, to `READ_ONLY` if it is a lookup or `WRITES` if it changes stored data) and cover its success and error paths with an e2e scenario. Put value limits (enums, minimum/maximum) in the JSON schema: the MCP SDK then rejects bad input with a clear message before the handler runs.
 
 ## Commit Style
 
