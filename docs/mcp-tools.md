@@ -2,7 +2,7 @@
 
 Arcane exposes 26 tools, 1 resource template, and 3 prompts to MCP-compatible agents. 13 are in the default `core` tool profile; the rest require `ARCANE_TOOL_PROFILE=full` (see `ARCANE_TOOL_PROFILE` in the environment variable table).
 
-Nine lookups carry the MCP `readOnlyHint` annotation: `memory_search`, `memory_context`, `memory_details`, `journey_list`, `journey_show`, `artifact_search`, `artifact_details`, `insights` and `trace`. Clients that gate tools by it, such as Claude Code's plan mode, run them without asking. Every tool that saves, changes or deletes stored data carries no annotation and still asks.
+These lookups carry the MCP `readOnlyHint` annotation: `memory_search`, `memory_context`, `memory_details`, `journey_list`, `journey_show`, `artifact_search`, `artifact_details`, `insights` and `trace`. Clients that gate tools by it, such as Claude Code's plan mode, run them without asking. Every tool that saves, changes or deletes stored data carries no annotation and still asks.
 
 A call with an argument the tool does not accept returns an `Invalid arguments for tool '<name>'` error naming the argument.
 

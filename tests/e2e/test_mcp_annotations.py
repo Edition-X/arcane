@@ -23,6 +23,8 @@ READ_ONLY = {
     "insights",
     "trace",
 }
+# Tools that change stored data. analyze, plugins and the draft tools are in
+# neither set: the exact-set check in the test below keeps them unmarked.
 WRITES = {
     "memory_save",
     "memory_update",
@@ -58,6 +60,7 @@ def test_only_lookups_are_advertised_read_only(arcane: Arcane) -> None:
 
 
 def _snapshot(arcane: Arcane) -> dict[str, list[tuple[Any, ...]]]:
+    """Every row of every ordinary table except the usage log, sorted so order does not matter."""
     tables = [
         name
         for (name,) in arcane.sql(
@@ -75,6 +78,7 @@ def test_read_only_tools_leave_the_store_unchanged(arcane: Arcane) -> None:
         memory = await c.call("memory_save", title="Use SQLite", what="Chose SQLite", journey_id=journey["id"])
         await c.call("ingest_git", max_count=10, journey_id=journey["id"])
         artifacts = await c.call("artifact_search", query="change")
+        assert artifacts, "ingest_git stored no commits to look up"
         return {"journey": journey["id"], "memory": memory["id"], "artifact": artifacts[0]["id"]}
 
     ids = arcane.run(seed)
